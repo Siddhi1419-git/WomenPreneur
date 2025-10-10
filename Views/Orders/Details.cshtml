@@ -1,0 +1,216 @@
+@model WomenPreneur.Models.Order
+
+@{
+    ViewData["Title"] = "Order Details";
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="mb-4">
+                <i class="fas fa-receipt"></i> Order Details
+            </h1>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-0">Order #@Model.OrderNumber</h5>
+                        <small class="text-muted">Placed on @Model.OrderDate.ToString("MMM dd, yyyy 'at' h:mm tt")</small>
+                    </div>
+                    <div>
+                        <span class="badge bg-@(Model.Status == "Pending" ? "warning" : Model.Status == "Confirmed" ? "info" : Model.Status == "Shipped" ? "primary" : Model.Status == "Delivered" ? "success" : "secondary") fs-6">
+                            @Model.Status
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6>Customer Information</h6>
+                            <p class="mb-1"><strong>Name:</strong> @Model.CustomerName</p>
+                            <p class="mb-1"><strong>Email:</strong> @Model.CustomerEmail</p>
+                            <p class="mb-1"><strong>Phone:</strong> @Model.CustomerPhone</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Shipping Address</h6>
+                            <p class="mb-1">@Model.ShippingAddress</p>
+                            <p class="mb-1">@Model.City, @Model.State @Model.ZipCode</p>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6>Payment Information</h6>
+                            <p class="mb-1"><strong>Method:</strong> @Model.PaymentMethod</p>
+                            <p class="mb-1"><strong>Status:</strong> @Model.PaymentStatus</p>
+                            @if (!string.IsNullOrEmpty(Model.TransactionId))
+                            {
+                                <p class="mb-1"><strong>Transaction ID:</strong> @Model.TransactionId</p>
+                            }
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Order Summary</h6>
+                            <p class="mb-1"><strong>Total Amount:</strong> $@Model.TotalAmount.ToString("F2")</p>
+                            <p class="mb-1"><strong>Shipping:</strong> Free</p>
+                        </div>
+                    </div>
+                    
+                    @if (!string.IsNullOrEmpty(Model.Notes))
+                    {
+                        <div class="mb-4">
+                            <h6>Order Notes</h6>
+                            <p class="text-muted">@Model.Notes</p>
+                        </div>
+                    }
+                    
+                    <hr>
+                    
+                    <h6>Order Items</h6>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Seller</th>
+                                    <th>Quantity</th>
+                                    <th>Unit Price</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.OrderItems)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                @if (!string.IsNullOrEmpty(item.Product.PhotoPath))
+                                                {
+                                                    <img src="@item.Product.PhotoPath" alt="@item.Product.Name" class="me-3" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;">
+                                                }
+                                                <div>
+                                                    <strong>@item.Product.Name</strong>
+                                                    <br>
+                                                    <small class="text-muted">@item.Product.Description</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>@item.Entrepreneur?.Name</td>
+                                        <td>@item.Quantity</td>
+                                        <td>$@item.UnitPrice.ToString("F2")</td>
+                                        <td>$@item.TotalPrice.ToString("F2")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot>
+                                <tr class="table-light">
+                                    <td colspan="4" class="text-end"><strong>Total:</strong></td>
+                                    <td><strong>$@Model.TotalAmount.ToString("F2")</strong></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0">Order Status Timeline</h6>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="timeline-item @(Model.Status == "Pending" || Model.Status == "Confirmed" || Model.Status == "Shipped" || Model.Status == "Delivered" ? "active" : "")">
+                            <div class="timeline-marker bg-warning"></div>
+                            <div class="timeline-content">
+                                <h6>Order Placed</h6>
+                                <small class="text-muted">@Model.OrderDate.ToString("MMM dd, yyyy")</small>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item @(Model.Status == "Confirmed" || Model.Status == "Shipped" || Model.Status == "Delivered" ? "active" : "")">
+                            <div class="timeline-marker bg-info"></div>
+                            <div class="timeline-content">
+                                <h6>Order Confirmed</h6>
+                                <small class="text-muted">Awaiting confirmation</small>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item @(Model.Status == "Shipped" || Model.Status == "Delivered" ? "active" : "")">
+                            <div class="timeline-marker bg-primary"></div>
+                            <div class="timeline-content">
+                                <h6>Order Shipped</h6>
+                                <small class="text-muted">On its way</small>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item @(Model.Status == "Delivered" ? "active" : "")">
+                            <div class="timeline-marker bg-success"></div>
+                            <div class="timeline-content">
+                                <h6>Delivered</h6>
+                                <small class="text-muted">Order completed</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-3">
+        <div class="col-12">
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Orders
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .timeline {
+        position: relative;
+        padding-left: 30px;
+    }
+    
+    .timeline-item {
+        position: relative;
+        margin-bottom: 20px;
+    }
+    
+    .timeline-item:not(:last-child)::before {
+        content: '';
+        position: absolute;
+        left: -25px;
+        top: 20px;
+        width: 2px;
+        height: 20px;
+        background-color: #dee2e6;
+    }
+    
+    .timeline-item.active:not(:last-child)::before {
+        background-color: #0d6efd;
+    }
+    
+    .timeline-marker {
+        position: absolute;
+        left: -30px;
+        top: 5px;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background-color: #dee2e6;
+    }
+    
+    .timeline-item.active .timeline-marker {
+        background-color: #0d6efd;
+    }
+    
+    .timeline-content h6 {
+        margin-bottom: 5px;
+        font-size: 14px;
+    }
+</style>

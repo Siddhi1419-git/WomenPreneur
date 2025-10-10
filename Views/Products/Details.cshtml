@@ -1,0 +1,334 @@
+﻿@model WomenPreneur.Models.Product
+@{
+    ViewData["Title"] = Model.Name + " - Product Details";
+    var entrepreneur = ViewBag.Entrepreneur as WomenPreneur.Models.User;
+    var entrepreneurStories = ViewBag.EntrepreneurStories as List<WomenPreneur.Models.Story>;
+}
+
+<div class="container py-5">
+    <div class="row">
+        <!-- Product Images -->
+        <div class="col-lg-6 mb-4">
+            <div class="product-image-container">
+                @if (!string.IsNullOrEmpty(Model.PhotoPath))
+                {
+                    <img src="@Model.PhotoPath" class="img-fluid rounded shadow" alt="@Model.Name" style="width: 100%; height: 400px; object-fit: cover;">
+                }
+                else
+                {
+                    <div class="bg-light d-flex align-items-center justify-content-center rounded shadow" style="height: 400px;">
+                        <div class="text-center">
+                            <i class="fas fa-image fa-4x text-muted"></i>
+                            <p class="text-muted mt-2">No Image Available</p>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Product Information -->
+        <div class="col-lg-6">
+            <div class="product-info">
+                <h1 class="display-5 fw-bold text-primary mb-3">@Model.Name</h1>
+                
+                <!-- Price -->
+                <div class="price-section mb-4">
+                    <span class="display-6 fw-bold text-success">$@Model.Price.ToString("F2")</span>
+                    <small class="text-muted ms-2">USD</small>
+                </div>
+
+                <!-- Description -->
+                <div class="description-section mb-4">
+                    <h5 class="fw-bold">Description</h5>
+                    <p class="text-muted">@Model.Description</p>
+                </div>
+
+                <!-- Entrepreneur Info -->
+                <div class="entrepreneur-section mb-4">
+                    <h5 class="fw-bold">Crafted by</h5>
+                    <div class="d-flex align-items-center">
+                        <div class="avatar-circle bg-primary text-white me-3">
+                            @(entrepreneur?.Name?.Substring(0, 1).ToUpper() ?? "U")
+                        </div>
+                        <div>
+                            <h6 class="mb-0 fw-bold">@(entrepreneur?.Name ?? "Unknown Entrepreneur")</h6>
+                            <small class="text-muted">Local Entrepreneur</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Information -->
+                <div class="contact-section mb-4">
+                    <h5 class="fw-bold">Contact Information</h5>
+                    <div class="contact-info bg-light p-3 rounded">
+                        <p class="mb-2">
+                            <i class="fas fa-phone text-primary me-2"></i>
+                            <strong>Phone:</strong> @Model.ContactInfo
+                        </p>
+                        <p class="mb-0">
+                            <i class="fas fa-envelope text-primary me-2"></i>
+                            <strong>Email:</strong> @(entrepreneur?.Email ?? "Not available")
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Add to Cart -->
+                @if (User.Identity.IsAuthenticated && User.IsInRole("Buyer"))
+                {
+                    <form id="addToCartForm">
+                        @Html.AntiForgeryToken()
+                        <div class="add-to-cart-section mb-4">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <label class="form-label">Quantity</label>
+                                    <input type="number" class="form-control" id="quantity" value="1" min="1" max="10">
+                                </div>
+                                <div class="col-md-8 d-flex align-items-end">
+                                    <button type="button" class="btn btn-success btn-lg w-100" onclick="addToCart(@Model.Id)">
+                                        <i class="fas fa-cart-plus me-2"></i>Add to Cart
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                }
+                else if (!User.Identity.IsAuthenticated)
+                {
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Please <a asp-controller="Account" asp-action="Login" class="alert-link">login</a> or 
+                        <a asp-controller="Account" asp-action="Register" class="alert-link">register</a> to purchase this product.
+                    </div>
+                }
+
+                <!-- Shipping Information -->
+                <div class="shipping-info mb-4">
+                    <h5 class="fw-bold">Shipping & Delivery</h5>
+                    <div class="shipping-details">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="shipping-item">
+                                    <i class="fas fa-truck text-primary me-2"></i>
+                                    <strong>Free Shipping</strong>
+                                    <p class="text-muted small mb-0">On orders over $50</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="shipping-item">
+                                    <i class="fas fa-clock text-primary me-2"></i>
+                                    <strong>Delivery Time</strong>
+                                    <p class="text-muted small mb-0">3-7 business days</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Information -->
+                <div class="payment-info">
+                    <h5 class="fw-bold">Payment Options</h5>
+                    <div class="payment-methods">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="payment-method text-center p-3 border rounded">
+                                    <i class="fas fa-handshake fa-2x text-primary mb-2"></i>
+                                    <p class="mb-0 small">Cash on Delivery</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Management (for product owner) -->
+                @if (User.Identity.IsAuthenticated && User.IsInRole("Entrepreneur"))
+                {
+                    var currentUserId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+                    var productOwnerId = Model.UserId?.ToString();
+                    
+                    @if (currentUserId == productOwnerId)
+                    {
+                        <div class="product-management mt-4">
+                            <h5 class="fw-bold text-warning">
+                                <i class="fas fa-cog me-2"></i>Manage Your Product
+                            </h5>
+                            <div class="btn-group w-100" role="group">
+                                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">
+                                    <i class="fas fa-edit me-2"></i>Edit Product
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">
+                                    <i class="fas fa-trash me-2"></i>Delete Product
+                                </a>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Entrepreneur's Success Stories -->
+    @if (entrepreneurStories != null && entrepreneurStories.Any())
+    {
+        <div class="row mt-5">
+            <div class="col-12">
+                <h3 class="fw-bold text-primary mb-4">
+                    <i class="fas fa-star me-2"></i>@(entrepreneur?.Name ?? "This Entrepreneur")'s Success Stories
+                </h3>
+                <div class="row">
+                    @foreach (var story in entrepreneurStories)
+                    {
+                        <div class="col-md-4 mb-3">
+                            <div class="card h-100 story-card">
+                                <div class="card-body">
+                                    <h6 class="card-title text-primary">@story.Title</h6>
+                                    <p class="card-text small">@(story.Content.Length > 100 ? story.Content.Substring(0, 100) + "..." : story.Content)</p>
+                                    <a asp-controller="Home" asp-action="StoryDetails" asp-route-id="@story.Id" class="btn btn-outline-primary btn-sm">
+                                        Read More
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<style>
+    .avatar-circle {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 1.2rem;
+    }
+    
+    .story-card {
+        transition: all 0.3s ease;
+        border: none;
+        border-radius: 10px;
+    }
+    
+    .story-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
+    }
+    
+    .shipping-item, .payment-method {
+        transition: all 0.3s ease;
+    }
+    
+    .shipping-item:hover, .payment-method:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    .btn {
+        border-radius: 25px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+</style>
+
+<script>
+    function addToCart(productId) {
+        const quantity = document.getElementById('quantity').value;
+        const button = event.target;
+        const originalText = button.innerHTML;
+        
+        // Disable button and show loading state
+        button.disabled = true;
+        button.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Adding...';
+        
+        // Get anti-forgery token
+        const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+        
+        fetch('/Cart/Add', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'RequestVerificationToken': token
+            },
+            body: `productId=${productId}&quantity=${quantity}`
+        })
+        .then(response => {
+            if (response.ok) {
+                return response.json();
+            } else {
+                throw new Error('Network response was not ok');
+            }
+        })
+        .then(data => {
+            if (data.success) {
+                // Success state
+                button.innerHTML = '<i class="fas fa-check me-2"></i>Added to Cart!';
+                button.classList.remove('btn-success');
+                button.classList.add('btn-success');
+                
+                // Show success message
+                showNotification('Product added to cart successfully!', 'success');
+                
+                setTimeout(() => {
+                    button.innerHTML = originalText;
+                    button.disabled = false;
+                    button.classList.remove('btn-success');
+                    button.classList.add('btn-success');
+                }, 2000);
+                
+                updateCartCount();
+            } else {
+                throw new Error(data.message || 'Failed to add item to cart');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            
+            // Reset button state
+            button.innerHTML = originalText;
+            button.disabled = false;
+            
+            // Show error message
+            showNotification(error.message || 'Failed to add item to cart. Please try again.', 'error');
+        });
+    }
+    
+    function updateCartCount() {
+        const cartCount = document.getElementById('cart-count');
+        if (cartCount) {
+            const currentCount = parseInt(cartCount.textContent) || 0;
+            const quantity = parseInt(document.getElementById('quantity').value) || 1;
+            cartCount.textContent = currentCount + quantity;
+        }
+    }
+    
+    function showNotification(message, type) {
+        // Create notification element
+        const notification = document.createElement('div');
+        notification.className = `alert alert-${type === 'success' ? 'success' : 'danger'} alert-dismissible fade show position-fixed`;
+        notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+        notification.innerHTML = `
+            <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'} me-2"></i>
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        
+        // Add to page
+        document.body.appendChild(notification);
+        
+        // Auto remove after 5 seconds
+        setTimeout(() => {
+            if (notification.parentNode) {
+                notification.remove();
+            }
+        }, 5000);
+    }
+</script>

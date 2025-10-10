@@ -1,0 +1,175 @@
+@model WomenPreneur.Models.Product
+
+@{
+    ViewData["Title"] = "Add New Product";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="mb-0">
+                        <i class="fas fa-plus-circle"></i> Add New Product
+                    </h2>
+                    <p class="mb-0">Showcase your amazing products to the world</p>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Create" method="post" enctype="multipart/form-data">
+                        <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+                        
+                        <div class="row">
+                            <!-- Product Image Section -->
+                            <div class="col-md-6 mb-4">
+                                <div class="card border-0 bg-light">
+                                    <div class="card-body text-center">
+                                        <h5 class="card-title">
+                                            <i class="fas fa-image text-primary"></i> Product Image
+                                        </h5>
+                                        <div class="mb-3">
+                                            <label for="imageFile" class="btn btn-outline-primary">
+                                                <i class="fas fa-upload"></i> Choose Image File *
+                                            </label>
+                                            <input type="file" name="imageFile" id="imageFile" accept="image/*" class="d-none">
+                                            <div class="form-text">Upload an image from your computer</div>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="photoPath" class="form-label">
+                                                <i class="fas fa-link"></i> Or Enter Image URL (Optional)
+                                            </label>
+                                            <input name="photoPath" id="photoPath" class="form-control" placeholder="https://example.com/image.jpg" />
+                                            <div class="form-text">Alternative: Paste an image URL from the internet</div>
+                                        </div>
+                                        <div id="imagePreview" class="mt-3" style="display: none;">
+                                            <img id="previewImg" src="" alt="Preview" class="img-fluid rounded" style="max-height: 200px;">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Product Details Section -->
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="Name" class="form-label fw-bold">
+                                        <i class="fas fa-tag text-primary"></i> Product Name *
+                                    </label>
+                                    <input asp-for="Name" class="form-control form-control-lg" placeholder="Enter product name" />
+                                    <span asp-validation-for="Name" class="text-danger"></span>
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label asp-for="Price" class="form-label fw-bold">
+                                        <i class="fas fa-dollar-sign text-success"></i> Price *
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <input asp-for="Price" class="form-control form-control-lg" placeholder="0.00" step="0.01" />
+                                    </div>
+                                    <span asp-validation-for="Price" class="text-danger"></span>
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label asp-for="Description" class="form-label fw-bold">
+                                        <i class="fas fa-align-left text-info"></i> Description *
+                                    </label>
+                                    <textarea asp-for="Description" class="form-control" rows="4" placeholder="Describe your product in detail..."></textarea>
+                                    <span asp-validation-for="Description" class="text-danger"></span>
+                                    <div class="form-text">Tell customers what makes your product special!</div>
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label asp-for="ContactInfo" class="form-label fw-bold">
+                                        <i class="fas fa-phone text-success"></i> Contact Information *
+                                    </label>
+                                    <input asp-for="ContactInfo" class="form-control" placeholder="Email: your@email.com, Phone: +1234567890" />
+                                    <span asp-validation-for="ContactInfo" class="text-danger"></span>
+                                    <div class="form-text">How can customers contact you to buy this product?</div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between">
+                                    <a asp-action="Dashboard" class="btn btn-outline-secondary btn-lg">
+                                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                                    </a>
+                                    <button type="submit" class="btn btn-primary btn-lg">
+                                        <i class="fas fa-save"></i> Create Product
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const imageFile = document.getElementById('imageFile');
+            const photoPath = document.querySelector('input[name="photoPath"]');
+            const imagePreview = document.getElementById('imagePreview');
+            const previewImg = document.getElementById('previewImg');
+
+            // File input change handler
+            imageFile.addEventListener('change', function(e) {
+                if (e.target.files.length > 0) {
+                    const file = e.target.files[0];
+                    if (file.type.startsWith('image/')) {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            previewImg.src = e.target.result;
+                            imagePreview.style.display = 'block';
+                        };
+                        reader.readAsDataURL(file);
+                        // Clear URL field when file is selected
+                        photoPath.value = '';
+                    } else {
+                        alert('Please select an image file.');
+                        e.target.value = '';
+                    }
+                }
+            });
+
+            // URL input change handler
+            photoPath.addEventListener('input', function(e) {
+                const url = e.target.value;
+                if (url && url.startsWith('http')) {
+                    previewImg.src = url;
+                    imagePreview.style.display = 'block';
+                    // Clear file input when URL is entered
+                    imageFile.value = '';
+                } else if (!url) {
+                    imagePreview.style.display = 'none';
+                }
+            });
+
+            // Form validation
+            document.querySelector('form').addEventListener('submit', function(e) {
+                const hasFile = imageFile.files.length > 0;
+                const hasUrl = photoPath.value.trim() !== '';
+                
+                if (!hasFile && !hasUrl) {
+                    e.preventDefault();
+                    alert('Please either upload an image file or enter an image URL.');
+                    return false;
+                }
+                
+                // Show loading state
+                const submitBtn = document.querySelector('button[type="submit"]');
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating Product...';
+                }
+            });
+        });
+    </script>
+}

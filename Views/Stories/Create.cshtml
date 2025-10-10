@@ -1,0 +1,196 @@
+@model WomenPreneur.Models.Story
+
+@{
+    ViewData["Title"] = "Share Your Success Story";
+}
+
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card shadow-lg border-0">
+                <div class="card-body p-5">
+                    <div class="text-center mb-4">
+                        <h1 class="display-6 fw-bold text-primary">
+                            <i class="fas fa-pen me-3"></i>Share Your Success Story
+                        </h1>
+                        <p class="lead text-muted">Inspire others with your entrepreneurial journey</p>
+                    </div>
+
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <i class="fas fa-check-circle me-2"></i>@TempData["Success"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="fas fa-exclamation-circle me-2"></i>@TempData["Error"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    <form asp-action="Create" method="post" id="storyForm" enctype="multipart/form-data">
+                        <!-- Profile Picture Section -->
+                        <div class="mb-4 p-4 bg-light rounded-3">
+                            <h5 class="mb-3 text-primary">
+                                <i class="fas fa-user-circle me-2"></i>Your Professional Profile
+                            </h5>
+                            <div class="row">
+                                <div class="col-md-4 text-center">
+                                    <div class="profile-preview mb-3">
+                                        <img id="profilePreview" src="" alt="Profile Preview" class="profile-preview-img" style="display: none;" />
+                                        <div id="profilePlaceholder" class="profile-placeholder">
+                                            <i class="fas fa-user fa-3x text-muted"></i>
+                                            <p class="mt-2 text-muted">No profile picture</p>
+                                        </div>
+                                    </div>
+                                    <input type="file" id="profilePicture" name="profilePicture" class="form-control" accept="image/*" />
+                                    <small class="text-muted">Upload a professional photo for your story (optional)</small>
+                                </div>
+                                <div class="col-md-8">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">Professional Title</label>
+                                        <input type="text" id="professionalTitle" name="professionalTitle" class="form-control" 
+                                               placeholder="e.g., CEO, Founder, Business Owner" />
+                                        <small class="text-muted">This will appear with your story (optional)</small>
+                                    </div>
+                                    <div class="alert alert-info">
+                                        <i class="fas fa-info-circle me-2"></i>
+                                        <strong>Professional Display:</strong> Your profile picture and title will be displayed with your story to make it look more professional and trustworthy. Both fields are optional - you can add them later in your profile.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div asp-validation-summary="All" class="text-danger mb-4"></div>
+                        
+                        <div class="mb-4">
+                            <label asp-for="Title" class="form-label fw-bold">Story Title</label>
+                            <input asp-for="Title" class="form-control form-control-lg" placeholder="Enter an inspiring title for your story" required />
+                            <span asp-validation-for="Title" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Content" class="form-label fw-bold">Your Story</label>
+                            <textarea asp-for="Content" class="form-control" rows="10" placeholder="Share your journey, challenges overcome, lessons learned, and how you achieved success. Be authentic and inspiring!" required></textarea>
+                            <span asp-validation-for="Content" class="text-danger"></span>
+                            <div class="form-text">Share your authentic journey to inspire other women entrepreneurs.</div>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a asp-action="Index" class="btn btn-outline-secondary me-md-2">
+                                <i class="fas fa-arrow-left me-2"></i>Back to Stories
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg" id="publishBtn">
+                                <i class="fas fa-paper-plane me-2"></i>Publish Story
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-control {
+        border-radius: 10px;
+        border: 2px solid #e9ecef;
+        transition: all 0.3s ease;
+    }
+    
+    .form-control:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+    }
+    
+    .btn {
+        border-radius: 25px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    
+    .profile-preview-img {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid #fff;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    
+    .profile-placeholder {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background-color: #f8f9fa;
+        border: 3px solid #e9ecef;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+    }
+    
+    .bg-light {
+        background-color: #f8f9fa !important;
+    }
+</style>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        $(document).ready(function() {
+            // Profile picture preview
+            $('#profilePicture').on('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        $('#profilePreview').attr('src', e.target.result).show();
+                        $('#profilePlaceholder').hide();
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    $('#profilePreview').hide();
+                    $('#profilePlaceholder').show();
+                }
+            });
+            
+            $('#storyForm').on('submit', function(e) {
+                console.log('Form submission started');
+                
+                // Show loading state
+                $('#publishBtn').prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-2"></i>Publishing...');
+                
+                // Validate form
+                if (!this.checkValidity()) {
+                    e.preventDefault();
+                    $('#publishBtn').prop('disabled', false).html('<i class="fas fa-paper-plane me-2"></i>Publish Story');
+                    return false;
+                }
+                
+                console.log('Form is valid, submitting...');
+            });
+            
+            // Handle form validation errors
+            $('.form-control').on('blur', function() {
+                if (this.checkValidity()) {
+                    $(this).removeClass('is-invalid').addClass('is-valid');
+                } else {
+                    $(this).removeClass('is-valid').addClass('is-invalid');
+                }
+            });
+        });
+    </script>
+}
+
+

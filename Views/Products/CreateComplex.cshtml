@@ -1,0 +1,291 @@
+﻿@model WomenPreneur.Models.Product
+
+@{
+    ViewData["Title"] = "Add New Product";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="mb-0">
+                        <i class="fas fa-plus-circle"></i> Add New Product
+                    </h2>
+                    <p class="mb-0">Showcase your amazing products to the world</p>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Create" method="post" enctype="multipart/form-data" id="productForm">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                        
+                        <div class="row">
+                            <!-- Product Image Upload Section -->
+                            <div class="col-md-6 mb-4">
+                                <div class="card border-0 bg-light">
+                                    <div class="card-body text-center">
+                                        <h5 class="card-title">
+                                            <i class="fas fa-image text-primary"></i> Product Image
+                                        </h5>
+                                        <div class="image-upload-area" id="imageUploadArea">
+                                            <div class="upload-placeholder" id="uploadPlaceholder">
+                                                <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                                                <p class="text-muted">Click to upload or drag and drop</p>
+                                                <p class="small text-muted">PNG, JPG, JPEG up to 10MB</p>
+                                            </div>
+                                            <div class="image-preview" id="imagePreview" style="display: none;">
+                                                <img id="previewImg" src="" alt="Preview" class="img-fluid rounded" style="max-height: 200px;">
+                                                <button type="button" class="btn btn-sm btn-danger mt-2" id="removeImage">
+                                                    <i class="fas fa-trash"></i> Remove
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <input type="file" name="imageFile" id="imageFile" accept="image/*" style="display: none;">
+                                        <div class="mt-2">
+                                            <small class="text-muted" id="fileInfo"></small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Product Details Section -->
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="Name" class="form-label fw-bold">
+                                        <i class="fas fa-tag text-primary"></i> Product Name *
+                                    </label>
+                                    <input asp-for="Name" class="form-control form-control-lg" placeholder="Enter product name" />
+                                    <span asp-validation-for="Name" class="text-danger"></span>
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label asp-for="Price" class="form-label fw-bold">
+                                        <i class="fas fa-dollar-sign text-success"></i> Price *
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <input asp-for="Price" class="form-control form-control-lg" placeholder="0.00" step="0.01" />
+                                    </div>
+                                    <span asp-validation-for="Price" class="text-danger"></span>
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label asp-for="Description" class="form-label fw-bold">
+                                        <i class="fas fa-align-left text-info"></i> Description *
+                                    </label>
+                                    <textarea asp-for="Description" class="form-control" rows="4" placeholder="Describe your product in detail..."></textarea>
+                                    <span asp-validation-for="Description" class="text-danger"></span>
+                                    <div class="form-text">Tell customers what makes your product special!</div>
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label asp-for="PhotoPath" class="form-label fw-bold">
+                                        <i class="fas fa-link text-warning"></i> Image URL (Optional)
+                                    </label>
+                                    <input asp-for="PhotoPath" class="form-control" placeholder="https://example.com/image.jpg" />
+                                    <span asp-validation-for="PhotoPath" class="text-danger"></span>
+                                    <div class="form-text">Enter a URL to an image of your product</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between">
+                                    <a asp-action="Dashboard" class="btn btn-outline-secondary btn-lg">
+                                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                                    </a>
+                                    <div>
+                                        <button type="button" class="btn btn-outline-warning btn-lg me-2" id="previewBtn">
+                                            <i class="fas fa-eye"></i> Preview
+                                        </button>
+                                        <button type="submit" class="btn btn-primary btn-lg">
+                                            <i class="fas fa-save"></i> Create Product
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Preview Modal -->
+<div class="modal fade" id="previewModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-eye"></i> Product Preview
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="card">
+                    <div id="previewImageContainer" class="text-center p-4">
+                        <i class="fas fa-image fa-3x text-muted"></i>
+                        <p class="text-muted">No image selected</p>
+                    </div>
+                    <div class="card-body">
+                        <h5 id="previewName" class="card-title">Product Name</h5>
+                        <p id="previewDescription" class="card-text">Product description will appear here...</p>
+                        <h6 id="previewPrice" class="text-primary">$0.00</h6>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const imageFile = document.getElementById('imageFile');
+            const imageUploadArea = document.getElementById('imageUploadArea');
+            const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+            const imagePreview = document.getElementById('imagePreview');
+            const previewImg = document.getElementById('previewImg');
+            const removeImage = document.getElementById('removeImage');
+            const fileInfo = document.getElementById('fileInfo');
+            const previewBtn = document.getElementById('previewBtn');
+            const previewModal = new bootstrap.Modal(document.getElementById('previewModal'));
+
+            // Image upload area click handler
+            imageUploadArea.addEventListener('click', function() {
+                imageFile.click();
+            });
+
+            // Drag and drop handlers
+            imageUploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                imageUploadArea.classList.add('drag-over');
+            });
+
+            imageUploadArea.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                imageUploadArea.classList.remove('drag-over');
+            });
+
+            imageUploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                imageUploadArea.classList.remove('drag-over');
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    handleFileSelect(files[0]);
+                }
+            });
+
+            // File input change handler
+            imageFile.addEventListener('change', function(e) {
+                if (e.target.files.length > 0) {
+                    handleFileSelect(e.target.files[0]);
+                }
+            });
+
+            // Remove image handler
+            removeImage.addEventListener('click', function() {
+                imageFile.value = '';
+                uploadPlaceholder.style.display = 'block';
+                imagePreview.style.display = 'none';
+                fileInfo.textContent = '';
+            });
+
+            // Preview button handler
+            previewBtn.addEventListener('click', function() {
+                updatePreview();
+                previewModal.show();
+            });
+
+            function handleFileSelect(file) {
+                // Validate file type
+                if (!file.type.startsWith('image/')) {
+                    alert('Please select an image file.');
+                    return;
+                }
+
+                // Validate file size (10MB limit)
+                if (file.size > 10 * 1024 * 1024) {
+                    alert('File size must be less than 10MB.');
+                    return;
+                }
+
+                // Show preview
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImg.src = e.target.result;
+                    uploadPlaceholder.style.display = 'none';
+                    imagePreview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+
+                // Show file info
+                fileInfo.textContent = `${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`;
+            }
+
+            function updatePreview() {
+                const name = document.querySelector('input[name="Name"]').value || 'Product Name';
+                const description = document.querySelector('textarea[name="Description"]').value || 'Product description will appear here...';
+                const price = document.querySelector('input[name="Price"]').value || '0.00';
+
+                document.getElementById('previewName').textContent = name;
+                document.getElementById('previewDescription').textContent = description;
+                document.getElementById('previewPrice').textContent = `$${parseFloat(price).toFixed(2)}`;
+
+                // Update preview image
+                const previewImageContainer = document.getElementById('previewImageContainer');
+                if (previewImg.src) {
+                    previewImageContainer.innerHTML = `<img src="${previewImg.src}" class="img-fluid rounded" style="max-height: 300px;">`;
+                } else {
+                    previewImageContainer.innerHTML = '<i class="fas fa-image fa-3x text-muted"></i><p class="text-muted">No image selected</p>';
+                }
+            }
+        });
+    </script>
+
+    <style>
+        .image-upload-area {
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+            padding: 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .image-upload-area:hover {
+            border-color: #007bff;
+            background-color: #f8f9fa;
+        }
+
+        .image-upload-area.drag-over {
+            border-color: #007bff;
+            background-color: #e3f2fd;
+        }
+
+        .upload-placeholder {
+            text-align: center;
+        }
+
+        .image-preview {
+            text-align: center;
+        }
+
+        .form-control:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+        }
+
+        .card {
+            border: none;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        }
+
+        .card-header {
+            border-bottom: none;
+        }
+    </style>
+}

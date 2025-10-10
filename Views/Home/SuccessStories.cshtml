@@ -1,0 +1,198 @@
+@model IEnumerable<WomenPreneur.Models.Story>
+
+@{
+    ViewData["Title"] = "Success Stories - WomenPreneur";
+}
+
+<div class="container py-5">
+    <div class="row">
+        <div class="col-12 text-center mb-5">
+            <h1 class="display-4 fw-bold text-primary">
+                <i class="fas fa-star me-3"></i>Inspiring Success Stories
+            </h1>
+            <p class="lead text-muted">Real women, real stories, real success</p>
+        </div>
+    </div>
+
+    @if (Model.Any())
+    {
+        <div class="row">
+            @foreach (var story in Model)
+            {
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card h-100 shadow-sm story-card">
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex align-items-center mb-4">
+                                @if (!string.IsNullOrEmpty(story.User?.ProfilePicturePath))
+                                {
+                                    <div class="position-relative me-3">
+                                        <img src="@story.User.ProfilePicturePath" alt="@(story.User?.Name ?? "Unknown")" class="story-avatar-enhanced" />
+                                        <div class="avatar-badge">
+                                            <i class="fas fa-star"></i>
+                                        </div>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="position-relative me-3">
+                                        <div class="avatar-circle-enhanced bg-gradient-primary text-white">
+                                            @(story.User?.Name?.Substring(0, 1).ToUpper() ?? "U")
+                                        </div>
+                                        <div class="avatar-badge">
+                                            <i class="fas fa-star"></i>
+                                        </div>
+                                    </div>
+                                }
+                                <div class="flex-grow-1">
+                                    <h5 class="mb-1 fw-bold text-dark story-author-name">@(story.User?.Name ?? "Unknown")</h5>
+                                    @if (!string.IsNullOrEmpty(story.User?.ProfessionalTitle))
+                                    {
+                                        <div class="professional-title-badge mb-2">
+                                            <i class="fas fa-briefcase me-1"></i>@story.User.ProfessionalTitle
+                                        </div>
+                                    }
+                                    <div class="story-meta">
+                                        <small class="text-muted">
+                                            <i class="fas fa-calendar-alt me-1"></i>@story.PublishedOn.ToString("MMM dd, yyyy")
+                                            <span class="mx-2">•</span>
+                                            <i class="fas fa-user-tie me-1"></i>Entrepreneur
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                            <h5 class="card-title text-primary">@story.Title</h5>
+                            <p class="card-text flex-grow-1">@(story.Content.Length > 200 ? story.Content.Substring(0, 200) + "..." : story.Content)</p>
+                            <a asp-action="StoryDetails" asp-route-id="@story.Id" class="btn btn-outline-primary">
+                                <i class="fas fa-arrow-right me-2"></i>Read Full Story
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <i class="fas fa-star fa-4x text-muted mb-4"></i>
+                    <h3 class="text-muted">No Success Stories Yet</h3>
+                    <p class="text-muted">Be the first to share your inspiring entrepreneurial journey!</p>
+                    @if (User.Identity.IsAuthenticated && User.IsInRole("Entrepreneur"))
+                    {
+                        <a asp-controller="Stories" asp-action="Create" class="btn btn-primary btn-lg">
+                            <i class="fas fa-pen me-2"></i>Share Your Story
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<style>
+    .story-card {
+        transition: all 0.3s ease;
+        border: none;
+        border-radius: 15px;
+    }
+    
+    .story-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.1) !important;
+    }
+    
+    .story-avatar-enhanced {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid #fff;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        transition: all 0.3s ease;
+    }
+    
+    .avatar-circle-enhanced {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 1.4rem;
+        border: 3px solid #fff;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        transition: all 0.3s ease;
+    }
+    
+    .avatar-badge {
+        position: absolute;
+        bottom: -2px;
+        right: -2px;
+        background: linear-gradient(135deg, #ffd700, #ffed4e);
+        color: #333;
+        border-radius: 50%;
+        width: 20px;
+        height: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.7rem;
+        border: 2px solid #fff;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    
+    .story-author-name {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-size: 1.1rem;
+        letter-spacing: 0.5px;
+    }
+    
+    .professional-title-badge {
+        display: inline-block;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+    }
+    
+    .story-meta {
+        margin-top: 4px;
+    }
+    
+    .story-card:hover .story-avatar-enhanced,
+    .story-card:hover .avatar-circle-enhanced {
+        transform: scale(1.05);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    }
+    
+    .story-card:hover .avatar-badge {
+        transform: scale(1.1);
+        box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+    }
+    
+    .btn {
+        border-radius: 25px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+</style>
+
+
